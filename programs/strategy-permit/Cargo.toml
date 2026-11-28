@@ -1,0 +1,22 @@
+[package]
+name = "strategy-permit"
+version = "0.1.0"
+description = "Non-custodial Strategy Permit and Kill Switch for Solana Trading Agents"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "strategy_permit"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "=0.30.1"
+solana-program = "=1.18.26"
+

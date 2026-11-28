@@ -1,0 +1,357 @@
+[
+  {
+    "id": "7b072756-8d64-4f58-a079-4fdd63e635d1",
+    "title": "SOL Funding Rate Arb",
+    "description": "Opens a 2x SOL-PERP Long on Pacifica Testnet when 1h funding <= 0.05%, targeting positive carry.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "treasol",
+    "author": "@treasol_core",
+    "theme": "amber",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "funding_rate",
+        "targetAsset": "SOL",
+        "operator": "<=",
+        "value": 0.05,
+        "intervalHours": 1
+      }
+    ],
+    "exitTriggers": [
+      {
+        "type": "funding_rate",
+        "targetAsset": "SOL",
+        "operator": ">=",
+        "value": 0.15,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "perp_long",
+        "inputToken": "USDP",
+        "outputToken": "SOL",
+        "amount": 15,
+        "maxSlippageBps": 50,
+        "leverage": 2,
+        "venue": "pacifica"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 250,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": true
+    },
+    "createdAt": "2026-11-24T16:00:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 15000000,
+      "maxDailyBudgetMicroUsdc": 250000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 86400
+    }
+  },
+  {
+    "id": "9d294978-0f86-4f70-bf91-6eff85e857f3",
+    "title": "Raydium SOL -> dUSDC CLMM Swap",
+    "description": "Swaps $5 of SOL into dUSDC via deep official Raydium Devnet CLMM pool whenever SOL <= $250.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "treasol",
+    "author": "@treasol_core",
+    "theme": "teal",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "SOL",
+        "operator": "<=",
+        "value": 250,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "spot_swap",
+        "inputToken": "SOL",
+        "outputToken": "dUSDC",
+        "amount": 5,
+        "maxSlippageBps": 50,
+        "leverage": 1,
+        "venue": "raydium"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 200,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": false
+    },
+    "createdAt": "2026-11-24T16:10:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 5000000,
+      "maxDailyBudgetMicroUsdc": 200000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 604800
+    }
+  },
+  {
+    "id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "title": "BTC Momentum Short 2x",
+    "description": "Opens a 2x BTC-PERP Short on Pacifica Testnet using USDP collateral when BTC trades above $40,000.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "treasol",
+    "author": "@treasol_quant",
+    "theme": "blue",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "BTC",
+        "operator": ">=",
+        "value": 40000,
+        "intervalHours": 1
+      }
+    ],
+    "exitTriggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "BTC",
+        "operator": "<=",
+        "value": 35000,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "perp_short",
+        "inputToken": "USDP",
+        "outputToken": "BTC",
+        "amount": 25,
+        "maxSlippageBps": 50,
+        "leverage": 2,
+        "venue": "pacifica"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 300,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": true
+    },
+    "createdAt": "2026-11-24T16:20:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 25000000,
+      "maxDailyBudgetMicroUsdc": 300000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 86400
+    }
+  },
+  {
+    "id": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+    "title": "Raydium SOL -> dRAY Accumulator",
+    "description": "Swaps $5 of SOL into dRAY on Raydium Devnet CLMM pool whenever SOL <= $250.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "community",
+    "author": "@ray_farmer",
+    "theme": "green",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "SOL",
+        "operator": "<=",
+        "value": 250,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "spot_swap",
+        "inputToken": "SOL",
+        "outputToken": "dRAY",
+        "amount": 5,
+        "maxSlippageBps": 50,
+        "leverage": 1,
+        "venue": "raydium"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 200,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 20,
+      "reduceOnly": false
+    },
+    "createdAt": "2026-11-24T16:30:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 5000000,
+      "maxDailyBudgetMicroUsdc": 200000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 604800
+    }
+  },
+  {
+    "id": "3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f",
+    "title": "ETH Breakout Long 2x",
+    "description": "Captures ETH upside via 2x ETH-PERP Long on Pacifica Testnet whenever ETH price >= $1,000.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "community",
+    "author": "@sol_macro",
+    "theme": "purple",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "ETH",
+        "operator": ">=",
+        "value": 1000,
+        "intervalHours": 1
+      }
+    ],
+    "exitTriggers": [
+      {
+        "type": "price_threshold",
+        "targetAsset": "ETH",
+        "operator": "<=",
+        "value": 900,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "perp_long",
+        "inputToken": "USDP",
+        "outputToken": "ETH",
+        "amount": 20,
+        "maxSlippageBps": 50,
+        "leverage": 2,
+        "venue": "pacifica"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 250,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": true
+    },
+    "createdAt": "2026-11-24T16:40:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 20000000,
+      "maxDailyBudgetMicroUsdc": 250000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 86400
+    }
+  },
+  {
+    "id": "4d5e6f7a-8b9c-4d0e-1f2a-3b4c5d6e7f8a",
+    "title": "SOL Scheduled CLMM DCA",
+    "description": "Runs automated 30-second scheduled swaps of $5 SOL into dUSDC on Raydium Devnet (max 3 runs).",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "community",
+    "author": "@dca_alpha",
+    "theme": "olive",
+    "isBuiltin": true,
+    "isLive": true,
+    "intervalSeconds": 30,
+    "maxExecutions": 3,
+    "triggers": [
+      {
+        "type": "schedule",
+        "targetAsset": "SOL",
+        "operator": ">=",
+        "value": 1,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "spot_swap",
+        "inputToken": "SOL",
+        "outputToken": "dUSDC",
+        "amount": 5,
+        "maxSlippageBps": 50,
+        "leverage": 1,
+        "venue": "raydium"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 150,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": false
+    },
+    "createdAt": "2026-11-24T16:50:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 5000000,
+      "maxDailyBudgetMicroUsdc": 150000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 604800
+    }
+  },
+  {
+    "id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "title": "Delta-Neutral SOL Funding Yield",
+    "description": "Pairs a Raydium spot SOL buy with a 1x Pacifica SOL-PERP short to harvest positive funding rate yield delta-neutrally when 1h funding >= 0.04%.",
+    "walletAddress": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "category": "treasol",
+    "author": "@treasol_core",
+    "theme": "teal",
+    "isBuiltin": true,
+    "isLive": true,
+    "triggers": [
+      {
+        "type": "funding_rate",
+        "targetAsset": "SOL",
+        "operator": ">=",
+        "value": 0.04,
+        "intervalHours": 1
+      }
+    ],
+    "exitTriggers": [
+      {
+        "type": "funding_rate",
+        "targetAsset": "SOL",
+        "operator": "<=",
+        "value": 0,
+        "intervalHours": 1
+      }
+    ],
+    "actions": [
+      {
+        "type": "spot_swap",
+        "inputToken": "USDC",
+        "outputToken": "SOL",
+        "amount": 25,
+        "maxSlippageBps": 50,
+        "leverage": 1,
+        "venue": "raydium"
+      },
+      {
+        "type": "perp_short",
+        "inputToken": "USDP",
+        "outputToken": "SOL",
+        "amount": 25,
+        "maxSlippageBps": 50,
+        "leverage": 1,
+        "venue": "pacifica"
+      }
+    ],
+    "riskLimits": {
+      "maxDailyBudgetUsd": 250,
+      "stopLossPercent": 5,
+      "takeProfitPercent": 15,
+      "reduceOnly": true
+    },
+    "createdAt": "2026-11-27T12:00:00.000Z",
+    "permit": {
+      "maxSpendPerTradeMicroUsdc": 25000000,
+      "maxDailyBudgetMicroUsdc": 250000000,
+      "maxSlippageBps": 50,
+      "durationSeconds": 86400
+    }
+  }
+]

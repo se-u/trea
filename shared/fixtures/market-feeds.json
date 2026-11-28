@@ -1,0 +1,15 @@
+{
+  "current": {
+    "solPriceUsd": 138.45,
+    "solFundingRateHourlyPercent": -0.052,
+    "venue": "Pacifica Live Feed",
+    "updatedAt": "2026-11-24T16:30:00.000Z"
+  },
+  "history": [
+    { "timestamp": "2026-11-24T12:00:00Z", "solPrice": 139.8, "fundingRate": 0.012 },
+    { "timestamp": "2026-11-24T13:00:00Z", "solPrice": 139.1, "fundingRate": -0.018 },
+    { "timestamp": "2026-11-24T14:00:00Z", "solPrice": 138.6, "fundingRate": -0.035 },
+    { "timestamp": "2026-11-24T15:00:00Z", "solPrice": 137.9, "fundingRate": -0.048 },
+    { "timestamp": "2026-11-24T16:00:00Z", "solPrice": 138.45, "fundingRate": -0.052 }
+  ]
+}

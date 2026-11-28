@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.DS_Store
+target/
+.anchor/
+*.log
+test-ledger/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Embedded agent wallet secrets & local sqlite data
+.data/
+*/.data/
+**/agent-wallets.json
+*.db
+*.sqlite*
+
+# Beads / Dolt files
+.dolt/
+.beads-credential-key
+.beads/proxieddb/
+
+# Build & tool caches
+.turbo/
+.vite/

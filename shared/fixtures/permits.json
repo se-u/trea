@@ -1,0 +1,30 @@
+[
+  {
+    "permitPda": "7hV9bUeC8P7E6N5D4C3B2A18sFvBsq5c22uXbM9c6qH",
+    "owner": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "agent": "8sFvBsq5c22uXbM9c6qH7c7V9bUeC8P7E6N5D4C3B2A1",
+    "maxSpendPerTrade": 50000000,
+    "maxDailyBudget": 500000000,
+    "spentToday": 0,
+    "lastSpendTimestamp": 1732464000,
+    "maxSlippageBps": 50,
+    "isActive": true,
+    "durationSeconds": 86400,
+    "expiry": 1732550400,
+    "bump": 254
+  },
+  {
+    "permitPda": "9kL2bUeC8P7E6N5D4C3B2A18sFvBsq5c22uXbM9c6qW",
+    "owner": "4WPe9kgns88aReGsY398kFqUTpna2URdijGQgRhnFrgY",
+    "agent": "8sFvBsq5c22uXbM9c6qH7c7V9bUeC8P7E6N5D4C3B2A1",
+    "maxSpendPerTrade": 25000000,
+    "maxDailyBudget": 250000000,
+    "spentToday": 0,
+    "lastSpendTimestamp": 1732464000,
+    "maxSlippageBps": 40,
+    "isActive": true,
+    "durationSeconds": 86400,
+    "expiry": 1732550400,
+    "bump": 253
+  }
+]

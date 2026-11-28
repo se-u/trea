@@ -1,0 +1,21 @@
+{
+  "name": "solana-trading-agent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "pnpm --filter solana-trading-backend dev",
+    "dev:web": "pnpm --filter trading-web dev",
+    "build:backend": "pnpm --filter solana-trading-backend build",
+    "build:web": "pnpm --filter trading-web build",
+    "build": "pnpm build:web",
+    "seed": "pnpm --filter solana-trading-backend seed",
+    "test:api": "cd bruno && bru run --env local",
+    "test": "pnpm --filter solana-trading-backend test",
+    "typecheck": "pnpm build:web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.5.4",
+    "vitest": "^5.1.1"
+  }
+}
