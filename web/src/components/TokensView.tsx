@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { TokenBadge, CopyIcon, CheckIcon, SearchIcon } from "./Icons";
+import { API_BASE } from "../config";
 
 interface TokensViewProps {
   onSelectToken?: (symbol: string) => void;
@@ -144,7 +145,7 @@ export function TokensView({ onSelectToken }: TokensViewProps) {
 
     async function loadMarket() {
       try {
-        const res = await fetch("http://localhost:3001/market/prices");
+        const res = await fetch(`${API_BASE}/market/prices`);
         if (!res.ok || !mounted) return;
         const json = await res.json();
         const rawList: PacificaLiveItem[] = Array.isArray(json?.data?.all) ? json.data.all : [];

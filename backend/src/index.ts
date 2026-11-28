@@ -1132,7 +1132,6 @@ app.get("/events", (c) => {
   });
 });
 
-// POST /chat: Conversational AI trading assistant wired to MCP read & transaction tools
 // AI Credits & Native SOL Top-Up Endpoints
 app.get("/credits/:ownerAddress", (c) => {
   const ownerAddress = c.req.param("ownerAddress");
@@ -1456,7 +1455,6 @@ app.get("/strategy/:id/cron/logs", (c) => {
   return c.json({ success: true, logs: strategyRunner.getLogsForStrategy(id) });
 });
 
-// GET /strategy/:id
 app.get("/strategy/:id", (c) => {
   const id = c.req.param("id");
   const strat = strategiesStore.get(id);
@@ -1480,7 +1478,6 @@ app.post("/strategy/:id/simulate", async (c) => {
   });
 });
 
-// GET /strategy/:id/paper-trades
 app.get("/strategy/:id/paper-trades", (c) => {
   const id = c.req.param("id");
   return c.json(paperEngine.getPaperHistory(id));

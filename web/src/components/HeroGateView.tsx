@@ -138,7 +138,6 @@ export function HeroGateView({ pollarAuth }: HeroGateViewProps) {
         overlay={
           <div className="treasol-wallet-gate-overlay">
             <div className="treasol-gate-split">
-              {/* Left Column: Hero Copy + Interactive Chat Execution Mockup */}
               <div className="treasol-gate-showcase">
                 <div className="treasol-gate-showcase-head">
                   <h1 className="treasol-gate-hero-heading">
@@ -213,7 +212,6 @@ export function HeroGateView({ pollarAuth }: HeroGateViewProps) {
                 </div>
               </div>
 
-              {/* Right Column: Connect Wallet & Pollar Auth Card */}
               <div className="treasol-gate-auth-col">
                 <div ref={cardRef} className="treasol-wallet-gate-card">
                   <h2 className="treasol-wallet-gate-title">

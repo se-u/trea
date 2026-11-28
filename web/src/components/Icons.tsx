@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "../config";
 
 export function TreasolLogo({ size = 46 }: { size?: number }) {
   const uid = React.useId().replace(/:/g, "");
@@ -489,7 +490,7 @@ function fetchDynamicTokenLogo(key: string): Promise<string | null> {
   const existing = dynamicLogoInFlight.get(key);
   if (existing) return existing;
 
-  const promise = fetch(`http://localhost:3001/market/token-logo/${encodeURIComponent(key)}`)
+  const promise = fetch(`${API_BASE}/market/token-logo/${encodeURIComponent(key)}`)
     .then((r) => (r.ok ? r.json() : null))
     .then((json) => {
       const url = typeof json?.logoUrl === "string" ? json.logoUrl : null;

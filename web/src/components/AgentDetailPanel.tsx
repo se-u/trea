@@ -4,8 +4,7 @@ import { ChevronDownIcon, CloseIcon, PlayIcon, SparklesIcon, TextWithArrows, Tok
 import { ActivityFeedEntry, ActivityFeedList, formatRelativeTime } from "./ActivityFeedList";
 import { AgentItem, PaperTrade, CronTickLog } from "../types";
 import { useNowMs, formatWillRunIn } from "../hooks/useCountdown";
-
-const API_BASE = "http://localhost:3001";
+import { API_BASE } from "../config";
 
 interface AgentDetailPanelProps {
   agent: AgentItem;
@@ -221,7 +220,6 @@ export function AgentDetailPanel({
 
   return (
     <div className="agent-detail-drawer">
-      {/* Header matching Strategy Drawer */}
       <div className="detail-drawer-header">
         <div className="detail-header-left">
           <div className="detail-header-icon" style={getThemeTileStyle(agent.theme)}>
@@ -250,7 +248,6 @@ export function AgentDetailPanel({
         </div>
       </div>
 
-      {/* Tabs: Overview | Activity */}
       <div className="detail-tabs-row">
         <button
           type="button"
@@ -278,7 +275,6 @@ export function AgentDetailPanel({
       <div className="detail-drawer-scroll">
         {activeTab === "overview" ? (
           <div className="drawer-overview-stack">
-            {/* Thesis */}
             <section className="detail-section">
               <h3 className="detail-section-title">Thesis</h3>
               <div className="detail-card-box">
@@ -288,7 +284,6 @@ export function AgentDetailPanel({
               </div>
             </section>
 
-            {/* Strategy 1 / 2 / 3 */}
             <section className="detail-section">
               <h3 className="detail-section-title">Strategy</h3>
               <div className="detail-card-box detail-steps-list">
@@ -321,7 +316,6 @@ export function AgentDetailPanel({
               </div>
             </section>
 
-            {/* Markets traded */}
             <section className="detail-section">
               <h3 className="detail-section-title">Markets traded</h3>
               <div className="detail-card-box detail-kv-card">
@@ -354,7 +348,6 @@ export function AgentDetailPanel({
               </div>
             </section>
 
-            {/* Exposure */}
             <section className="detail-section">
               <h3 className="detail-section-title">Exposure</h3>
               <div className="detail-card-box detail-kv-card">
@@ -384,7 +377,6 @@ export function AgentDetailPanel({
               </div>
             </section>
 
-            {/* Details */}
             <section className="detail-section">
               <h3 className="detail-section-title">Details</h3>
               <div className="detail-card-box detail-kv-card">
@@ -493,7 +485,6 @@ export function AgentDetailPanel({
         )}
       </div>
 
-      {/* Footer Action Bar */}
       <div className="detail-drawer-footer">
         {draftStatus === "pending" && onConfirmDraft && onCancelDraft ? (
           <div className="drawer-confirm-row">

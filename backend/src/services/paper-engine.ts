@@ -83,7 +83,7 @@ export class PaperTradingEngine {
         }
       }
     } catch {
-      // Fallback
+      // Retain simulated funding rate when Pacifica is unreachable
     }
 
     return -0.045 + (Math.random() - 0.5) * 0.02;

@@ -8,7 +8,7 @@ import { FaucetService } from "./faucet.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = path.resolve(__dirname, "../../../shared/fixtures");
 
-// Legacy fixture IDs from earlier mock versions (stocks/options/unsupported venues) to prune cleanly on sync
+// Deprecated fixture IDs from unsupported stock/option venues pruned during sync
 const LEGACY_UNSUPPORTED_FIXTURE_IDS = [
   "8c183867-9e75-4e69-bf80-5fee74f746e2",
   "ae305089-1f97-4f81-bf02-7eff96f968f4",

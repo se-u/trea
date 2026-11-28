@@ -5,7 +5,7 @@ import { MetalFx } from "metal-fx";
 import { AgentWalletInfo, ExecutionMode, OnChainPermitInfo, OpenPositionDetail, PaperTrade } from "../types";
 import { useNowMs, formatWillRunIn } from "../hooks/useCountdown";
 import { usePollarAuth } from "./PollarAuthBridge";
-import { DEVNET_SPL_MINTS } from "../config";
+import { API_BASE, DEVNET_SPL_MINTS } from "../config";
 import {
   CopyIcon,
   CheckIcon,
@@ -29,8 +29,6 @@ import {
   SolanaMark,
   TokenBadge,
 } from "./Icons";
-
-const API_BASE = "http://localhost:3001";
 
 type WalletBottomTab = "strategies" | "positions" | "activity" | "logs" | "security";
 
@@ -947,7 +945,6 @@ export function AgentWalletView({
 
   return (
     <div className="wallet-detail-container">
-      {/* Top Split: Wallets List (W1, W2, + New Wallet) + Portfolio Summary */}
       <div className="wallet-top-split">
         <div className="sk-panel wallet-list-panel">
           <div className="wallet-panel-header">
@@ -1227,7 +1224,6 @@ export function AgentWalletView({
         </div>
       </div>
 
-      {/* Bottom Tabbed Panel */}
       <div className="sk-panel wallet-bottom-panel">
         <div className="wallet-bottom-tabs">
           <button

@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { OpenPositionDetail, PaperTrade } from "../types";
 import { TokenTradingChart, ChartTradeBubble, TokenChartCandle } from "./TokenTradingChart";
 import { ArrowRightIcon, ChevronLeftIcon, CopyIcon, CheckIcon, RefreshIcon, TokenBadge } from "./Icons";
-
-const API_BASE = "http://localhost:3001";
+import { API_BASE } from "../config";
 
 interface TokenDetailViewProps {
   symbol: string;
@@ -352,7 +351,6 @@ export function TokenDetailView({
 
   return (
     <div className="token-detail-page">
-      {/* Top Header Strip */}
       <div className="token-detail-topbar">
         <div className="token-detail-nav-group">
           <button type="button" className="sk-btn-sm token-back-btn" onClick={onBack}>
@@ -393,7 +391,6 @@ export function TokenDetailView({
         </button>
       </div>
 
-      {/* Token Identity & Live Market Stats Card */}
       <div className="sk-panel token-hero-bar">
         <div className="token-hero-identity">
           <div className="token-hero-avatar">
@@ -518,7 +515,6 @@ export function TokenDetailView({
         </div>
       </div>
 
-      {/* TradingView Chart + Interactive Trade Bubbles */}
       <div className="sk-panel token-chart-panel">
         <TokenTradingChart
           symbol={displaySymbol}
@@ -537,7 +533,6 @@ export function TokenDetailView({
         />
       </div>
 
-      {/* Unified Seamless Container: Positions & Trade Activity Tabs */}
       <div className="token-bottom-dock">
         <div className="token-bottom-tabs-bar">
           <div className="token-bottom-tabs-group" role="tablist" aria-label="Position and Activity tables">

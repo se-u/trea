@@ -673,7 +673,6 @@ export function LeftSidebar({
 
   return (
     <aside className="treasol-sidebar treasol-chat-layout">
-      {/* Compact Hamburger History & New Chat Toolbar */}
       <div className="chat-history-toolbar">
         <button
           type="button"
@@ -709,7 +708,6 @@ export function LeftSidebar({
         )}
       </div>
 
-      {/* Full-Sidebar Saved Chat History Drawer (covers entire chat panel) */}
       {historyOpen && (
         <div className="chat-history-drawer" role="dialog" aria-label="Chat history drawer">
           <div className="chat-history-drawer-header">
@@ -901,7 +899,6 @@ export function LeftSidebar({
         </div>
       )}
 
-      {/* Quick Suggestion Chips */}
       <div className="copilot-chips-bar">
         <MetalFx
           preset="chromatic"
@@ -931,7 +928,6 @@ export function LeftSidebar({
         ))}
       </div>
 
-      {/* Chat Messages Stream */}
       <div className="treasol-chat-stream">
         {messages.map((msg) => {
           const callCount = msg.toolCalls?.length || 0;
@@ -1064,7 +1060,6 @@ export function LeftSidebar({
           );
         })}
 
-        {/* Loading Indicator with ThinkingOrb */}
         {loading && (
           <div className="chat-bubble-row treasol-row">
             <div className="chat-bubble treasol-bubble loading-bubble">
@@ -1077,7 +1072,6 @@ export function LeftSidebar({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Bottom Dock: Floating Credits / Approval + Chat Input */}
       <div className="sidebar-input-dock" ref={creditDockRef}>
         {creditsModalOpen && (
           <div

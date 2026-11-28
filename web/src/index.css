@@ -1309,7 +1309,7 @@ button {
   background: #1f2025;
 }
 
-/* Custom Gradients as seen in screenshot */
+/* Agent Card Theme Gradients */
 .agent-card.theme-amber {
   background: linear-gradient(135deg, rgba(146, 64, 14, 0.28) 0%, #1a1b1f 65%);
 }
@@ -2861,9 +2861,7 @@ button {
   color: #71717a;
 }
 
-/* ==========================================================================
-   Tokens View & Activity View (MVP: SOL & BTC)
-   ========================================================================== */
+/* Tokens View & Activity View */
 
 .tokens-view-container,
 .activity-view-container {
@@ -4066,7 +4064,7 @@ button {
   gap: 6px;
 }
 
-/* Tokens Screener Table (Screenshot 4) */
+/* Tokens Screener Table */
 .tokens-header-top {
   display: flex;
   justify-content: space-between;

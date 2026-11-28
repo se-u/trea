@@ -266,7 +266,6 @@ export function Navbar({
 
                 <div className="sk-popover-divider" />
 
-                {/* Security Limits Summary inside Wallet Popover */}
                 <div className="sk-popover-safeguards">
                   <div className="sk-sg-head">
                     <span className="sk-sg-title">

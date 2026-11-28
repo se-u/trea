@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { PaperTrade } from "../types";
 import { ActivityFeedEntry, ActivityFeedList, formatRelativeTime } from "./ActivityFeedList";
+import { API_BASE } from "../config";
 
 interface ActivityViewProps {
   paperTrades: PaperTrade[];
@@ -15,7 +16,7 @@ export function ActivityView({ paperTrades }: ActivityViewProps) {
     let isMounted = true;
     async function fetchTrades() {
       try {
-        const res = await fetch("http://localhost:3001/paper-trades/all");
+        const res = await fetch(`${API_BASE}/paper-trades/all`);
         if (res.ok) {
           const raw = await res.json();
           if (Array.isArray(raw) && isMounted) {
@@ -111,7 +112,6 @@ export function ActivityView({ paperTrades }: ActivityViewProps) {
 
   return (
     <div className="activity-view-container">
-      {/* Compact 2-Card Stats Summary Bar */}
       <div className="activity-stats-bar two-cols">
         <div className="activity-stat-card">
           <span className="stat-label">Total Executed Volume</span>
@@ -148,7 +148,6 @@ export function ActivityView({ paperTrades }: ActivityViewProps) {
         </div>
       </div>
 
-      {/* Market Filter Pills + Sleek Activity Feed */}
       <div className="activity-feed-toolbar">
         <span className="activity-feed-heading">Recent Activity</span>
         <div className="activity-filter-pills">

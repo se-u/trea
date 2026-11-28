@@ -1,3 +1,4 @@
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:3001").replace(/\/+$/, "");
 export const PROGRAM_ID = "AbnSM5AnHMmLEymv2KbEYWK8VVSZUouDnSVVpKhnLUWe";
 export const NETWORK = "devnet";
 export const SOLANA_RPC_URL = "https://api.devnet.solana.com";

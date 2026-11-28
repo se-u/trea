@@ -83,7 +83,6 @@ export class FaucetService {
     let txSignature = "";
     let isLiveRpc = false;
 
-    // 1. Attempt on-chain airdrop if local validator or devnet is running
     try {
       const lamports = Math.floor(solAmount * LAMPORTS_PER_SOL);
       const sig = await this.connection.requestAirdrop(pubkey, lamports);
@@ -102,13 +101,11 @@ export class FaucetService {
       this.simulatedSolLedger.set(walletAddress, currentSimSol + solAmount);
     }
 
-    // 2. Credit USDC in ledger
     const currentUsdc = this.usdcLedger.get(walletAddress) ?? 0;
     const newUsdc = currentUsdc + usdcAmount;
     this.usdcLedger.set(walletAddress, newUsdc);
     this.persistBalance(walletAddress);
 
-    // 3. Fetch latest balances
     const bal = await this.getBalance(walletAddress);
 
     return {

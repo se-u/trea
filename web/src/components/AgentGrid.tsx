@@ -32,7 +32,6 @@ export function AgentGrid({
 
   return (
     <div className="agent-grid-container">
-      {/* Top 2-Column Agent Cards */}
       {loading && agents.length === 0 ? (
         <div className="agent-cards-grid" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, idx) => (
@@ -86,10 +85,6 @@ export function AgentGrid({
         </div>
       )}
 
-      {/* Build your own row */}
-     
-
-      {/* Inline Browse Agents List (no button click required) */}
       <div className="inline-browse-section">
         <div className="browse-controls-row">
           <div className="browse-tabs-group">

@@ -36,9 +36,8 @@ import {
   AgentWalletInfo,
   CronTickLog,
 } from "./types";
-import { DEVNET_SPL_MINTS, PROGRAM_ID } from "./config";
+import { API_BASE, DEVNET_SPL_MINTS, PROGRAM_ID } from "./config";
 
-const API_BASE = "http://localhost:3001";
 const SPL_TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const SPL_ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 
@@ -234,7 +233,6 @@ function App() {
   const [activeSessionId, setActiveSessionId] = useState<string>("");
   const [messages, setMessages] = useState<ChatMessage[]>([makeWelcomeMsg()]);
 
-  // Load saved chat sessions for connected wallet
   useEffect(() => {
     const storageKey = `treasol_chat_sessions_${walletAddress || "anon"}`;
     try {
@@ -256,7 +254,6 @@ function App() {
     setMessages(fresh.messages);
   }, [walletAddress]);
 
-  // Persist active chat messages into chatSessions + localStorage
   useEffect(() => {
     if (!activeSessionId) return;
     setChatSessions((prev) => {
@@ -453,7 +450,6 @@ function App() {
           }
         }
 
-        // Fetch Security & on-chain permit status + notifications + AI Credits
         try {
           const [permitRes, notifRes, creditRes] = await Promise.all([
             fetch(`${API_BASE}/permit/${walletAddress}`),
@@ -1324,7 +1320,6 @@ function App() {
 
   return (
     <div className="treasol-app-layout">
-      {/* Top Navbar with route links, notifications & live Balance */}
       <Navbar
         activeRoute={route}
         onNavigate={navigate}
@@ -1343,9 +1338,7 @@ function App() {
       {!connected ? (
         <HeroGateView pollarAuth={pollarAuth} />
       ) : (
-        /* Main Split Layout */
         <div className="treasol-body">
-          {/* Left Sidebar */}
           <LeftSidebar
             shortcuts={MOCK_SHORTCUTS}
             currentPrompt={prompt}
@@ -1384,7 +1377,6 @@ function App() {
             strategyPreview={preview}
           />
 
-          {/* Center / Main Viewport */}
           <main className="treasol-main-viewport">
             <MainViewport
               route={route}
@@ -1413,14 +1405,12 @@ function App() {
               selectedAgent={selectedAgent}
               onSelectAgent={handleSelectAgent}
               onBuildYourOwnClick={() => {
-                // TODO
                 setPrompt("Build custom agent:");
                 handleParsePrompt("Build custom agent:");
               }}
             />
           </main>
 
-          {/* Floating Agent / Strategy Detail Drawer */}
           {drawerState && (
             <div className="agent-detail-backdrop" onClick={() => setDrawerState(null)}>
               <div className="agent-detail-floating-wrap" onClick={(e) => e.stopPropagation()}>
