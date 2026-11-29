@@ -782,7 +782,7 @@ function App() {
         const execReplyMsg: ChatMessage = {
           id: `exec-res-${Date.now()}`,
           sender: "treasol",
-          text: `Top-up **+${purchase.credits} AI Credits** (${paidLabel}) berhasil.\n- Saldo AI Credits sekarang: **${credits.credits} cr**\n- Tx: \`${purchase.txSignature}\`\n- Explorer: ${purchase.explorerUrl}`,
+          text: `Top-up **+${purchase.credits} AI Credits** (${paidLabel}) succeeded.\n- Current AI Credits balance: **${credits.credits} cr**\n- Tx: \`${purchase.txSignature}\`\n- Explorer: ${purchase.explorerUrl}`,
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         };
         setMessages((prev) => [

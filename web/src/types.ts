@@ -155,7 +155,13 @@ export interface ProvenanceBadgeInfo {
 
 export interface PendingTradeAction {
   id: string;
-  tool: "execute_spot_trade" | "execute_perp_order" | "transfer_token" | "buy_ai_credits" | "rebalance_portfolio";
+  tool:
+    | "execute_spot_trade"
+    | "execute_perp_order"
+    | "transfer_token"
+    | "buy_ai_credits"
+    | "mint_testnet_usdp"
+    | "rebalance_portfolio";
   args: Record<string, any>;
   summary: string;
   inputToken: string;

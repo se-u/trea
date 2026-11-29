@@ -329,6 +329,26 @@ export class McpToolService {
         },
       },
       {
+        name: "mint_testnet_usdp",
+        category: "tx" as const,
+        description:
+          "Mint free Pacifica Testnet USDP margin and deposit it into the user's Pacifica Testnet vault (Testnet-only perpetual collateral; requires >= 0.003 Devnet SOL for gas). Call this when the user asks to mint/get USDP or tries to swap SOL/USDC/dUSDC into USDP while on Testnet.",
+        parameters: {
+          type: "object",
+          properties: {
+            ownerAddress: {
+              type: "string",
+              description: "Connected user's main Solana wallet public key (base58).",
+            },
+            amountUsdp: {
+              type: "number",
+              description: "Amount of Pacifica Testnet USDP to mint and deposit (default 500, max 5000).",
+            },
+          },
+          required: ["ownerAddress"],
+        },
+      },
+      {
         name: "create_automated_strategy",
         category: "strategy" as const,
         description:
@@ -721,6 +741,15 @@ export class McpToolService {
         const { owner, summary, keypair } = this.ensureAgentWallet(ownerInput);
         const inputToken = args.inputToken ? String(args.inputToken) : undefined;
         const outputToken = args.outputToken ? String(args.outputToken) : undefined;
+        if (
+          inputToken?.toUpperCase() === "USDP" ||
+          outputToken?.toUpperCase() === "USDP" ||
+          String(args.asset || "").trim().toUpperCase() === "USDP"
+        ) {
+          throw new Error(
+            "Swapping to USDP is not available because this environment runs on Solana Devnet / Pacifica Testnet. For perpetual futures margin on Pacifica Testnet, use mint_testnet_usdp to mint free Testnet USDP instead (requires >= 0.003 Devnet SOL for gas)."
+          );
+        }
         const side: "buy" | "sell" =
           (args.side as "buy" | "sell") ||
           (outputToken?.toUpperCase().includes("USDC") ? "sell" : "buy");
@@ -1197,6 +1226,25 @@ export class McpToolService {
         };
       }
 
+      case "mint_testnet_usdp": {
+        const { owner, summary, keypair } = this.ensureAgentWallet(ownerInput);
+        const amountUsdp = Math.min(5000, Math.max(1, Number(args.amountUsdp) || 500));
+        const mintRes = await this.deps.pacificaClient.mintAndDepositTestUsdp(keypair, amountUsdp);
+        const accountInfo = await this.deps.pacificaClient.getAccountInfo(summary.agentAddress).catch(() => null);
+        return {
+          tool: name,
+          category,
+          args: { ownerAddress: owner, amountUsdp },
+          result: {
+            ...mintRes,
+            agentAddress: summary.agentAddress,
+            accountInfo,
+          },
+          summary: `MINT +${mintRes.amount} Testnet USDP (Pacifica Margin)`,
+          timestamp,
+        };
+      }
+
       case "create_automated_strategy": {
         const { owner, summary } = this.ensureAgentWallet(ownerInput);
         const targetAsset = ((args.targetAsset as string) || "SOL").toUpperCase();
@@ -1428,6 +1476,15 @@ export class McpToolService {
     if (record.tool === "rebalance_portfolio") {
       const explorerLine = r.explorerUrl ? `\n- Explorer: ${r.explorerUrl}` : "";
       return `${record.summary}${explorerLine}`;
+    }
+
+    if (record.tool === "mint_testnet_usdp") {
+      const explorerLine = r.explorerUrl ? `\n- Explorer: ${r.explorerUrl}` : "";
+      const marginLine =
+        r.accountInfo?.available_to_spend != null
+          ? `\n- Available Pacifica Margin: **$${Number(r.accountInfo.available_to_spend).toFixed(2)} USDP** (Equity: **$${Number(r.accountInfo.account_equity || r.accountInfo.balance || 0).toFixed(2)}**)`
+          : "";
+      return `Minted & deposited **+${r.amount} Testnet USDP** into your Pacifica Testnet margin vault.\n- Note: This app runs on Solana Devnet / Pacifica Testnet, so perpetual margin is provisioned by minting Testnet USDP rather than swapping on a DEX.\n- Tx: \`${r.txSignature}\`${explorerLine}${marginLine}`;
     }
 
     if (record.tool === "execute_perp_order") {

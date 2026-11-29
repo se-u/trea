@@ -1396,6 +1396,19 @@ app.post("/mcp/call", async (c) => {
   }
   try {
     const record = await mcpTools.executeTool(name, args || {}, walletAddress);
+    if (
+      walletAddress &&
+      [
+        "execute_spot_trade",
+        "execute_perp_order",
+        "transfer_token",
+        "buy_ai_credits",
+        "mint_testnet_usdp",
+        "rebalance_portfolio",
+      ].includes(name)
+    ) {
+      invalidateWalletTelemetry(agentWalletService.getAgentAddress(walletAddress));
+    }
     const reply = mcpTools.formatExecutionReply(record);
     return c.json({ success: true, ...record, reply });
   } catch (err: any) {

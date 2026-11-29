@@ -391,6 +391,11 @@ export class TxShieldService {
       return `Purchase ${credits} AI Credits for ${pkg.sol} SOL`;
     }
 
+    if (tool === "mint_testnet_usdp") {
+      const amountUsdp = Math.min(5000, Math.max(1, Number(args.amountUsdp) || 500));
+      return `Mint & deposit +${amountUsdp} Testnet USDP to Pacifica margin`;
+    }
+
     return `Execute pending action: ${tool}`;
   }
 
@@ -442,6 +447,11 @@ export class TxShieldService {
       const pkg = CREDIT_PACKAGE_SOL[String(args.packageId || "starter")] ?? CREDIT_PACKAGE_SOL.starter;
       const credits = args.credits ?? pkg.credits;
       return [`-${pkg.sol} SOL`, `+${credits} AI Credits`];
+    }
+
+    if (tool === "mint_testnet_usdp") {
+      const amountUsdp = Math.min(5000, Math.max(1, Number(args.amountUsdp) || 500));
+      return [`+${amountUsdp} Testnet USDP (Pacifica Testnet Margin)`, "~0.00001 SOL network gas"];
     }
 
     return [];

@@ -375,6 +375,47 @@ describe("MCP Tools, Chat Tool-Calling & Execution (Buy/Long/Sell)", () => {
     expect(typeof mcpCallBody.reply).toBe("string");
     expect(mcpCallBody.reply).toContain("executed via");
     expect(mcpCallBody.reply).toContain("SOL");
+
+    // Mint Testnet USDP via MCP tool and swap-to-USDP guidance
+    const mintSpy = vi.spyOn(pacificaClient, "mintAndDepositTestUsdp").mockResolvedValue({
+      txSignature: "5MockMintUsdpSig1111111111111111111111111111111",
+      amount: 500,
+      explorerUrl: "https://explorer.solana.com/tx/5MockMintUsdpSig1111111111111111111111111111111?cluster=devnet",
+    });
+    vi.spyOn(pacificaClient, "getAccountInfo").mockResolvedValue({
+      balance: "500",
+      account_equity: "500",
+      available_to_spend: "500",
+      available_to_withdraw: "500",
+      total_margin_used: "0",
+      positions_count: 0,
+      orders_count: 0,
+    });
+
+    const parser = new StrategyLLMParser("");
+    const swapToUsdpRes = await parser.chat("swap 1 SOL ke USDP", [], ownerWallet, mcpTools, undefined, {
+      executionMode: "auto",
+    });
+    expect(swapToUsdpRes.reply).toMatch(/testnet/i);
+    expect(swapToUsdpRes.reply).toMatch(/mint/i);
+    expect(swapToUsdpRes.pendingActions?.[0]?.tool).toBe("mint_testnet_usdp");
+
+    await expect(
+      mcpTools.executeTool(
+        "execute_spot_trade",
+        { ownerAddress: ownerWallet, inputToken: "SOL", outputToken: "USDP", amountToken: 1 },
+        ownerWallet
+      )
+    ).rejects.toThrow(/mint_testnet_usdp/i);
+
+    const mintRes = await mcpTools.executeTool(
+      "mint_testnet_usdp",
+      { ownerAddress: ownerWallet, amountUsdp: 500 },
+      ownerWallet
+    );
+    expect(mintSpy).toHaveBeenCalledTimes(1);
+    expect(mintRes.result.amount).toBe(500);
+    expect(mcpTools.formatExecutionReply(mintRes)).toContain("Minted & deposited **+500 Testnet USDP**");
   });
 
   it("routes dRAY spot buy through RaydiumClient / Raydium Devnet and returns Explorer URL", async () => {

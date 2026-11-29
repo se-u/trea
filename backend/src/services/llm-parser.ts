@@ -13,7 +13,13 @@ export interface ParseResult {
 
 export interface PendingTradeAction {
   id: string;
-  tool: "execute_spot_trade" | "execute_perp_order" | "transfer_token" | "buy_ai_credits" | "rebalance_portfolio";
+  tool:
+    | "execute_spot_trade"
+    | "execute_perp_order"
+    | "transfer_token"
+    | "buy_ai_credits"
+    | "mint_testnet_usdp"
+    | "rebalance_portfolio";
   args: Record<string, any>;
   summary: string;
   inputToken: string;
@@ -49,7 +55,13 @@ export class StrategyLLMParser {
   }
 
   private buildPendingAction(
-    tool: "execute_spot_trade" | "execute_perp_order" | "transfer_token" | "buy_ai_credits" | "rebalance_portfolio",
+    tool:
+      | "execute_spot_trade"
+      | "execute_perp_order"
+      | "transfer_token"
+      | "buy_ai_credits"
+      | "mint_testnet_usdp"
+      | "rebalance_portfolio",
     args: Record<string, any>,
     walletAddress: string,
     mcpTools?: McpToolService
@@ -129,6 +141,21 @@ export class StrategyLLMParser {
         inputToken: paymentAsset,
         outputToken: `${pkg.credits} CR`,
         amountLabel: `${costText} -> ${pkg.credits} Credits`,
+        slippageBps: 0,
+      };
+    }
+
+    if (tool === "mint_testnet_usdp") {
+      const amountUsdp = Math.min(5000, Math.max(1, Number(cleanArgs.amountUsdp) || 500));
+      cleanArgs.amountUsdp = amountUsdp;
+      return {
+        id: `act-${crypto.randomUUID().slice(0, 8)}`,
+        tool,
+        args: cleanArgs,
+        summary: `MINT +${amountUsdp} USDP (Pacifica Testnet Margin)`,
+        inputToken: "SOL",
+        outputToken: "USDP",
+        amountLabel: `${amountUsdp} USDP`,
         slippageBps: 0,
       };
     }
@@ -789,7 +816,7 @@ Output strictly valid JSON only.`;
     const toolCalls: McpToolExecutionRecord[] = [];
 
     const hasTradeVerb =
-      /\b(buy|beli|long|short|sell|jual|close|tutup|swap|tukar|convert|transfer|trasnfer|tranfer|trf|kirim|send|withdraw|tarik|wd|ubah|rebalance)\b/i.test(lower);
+      /\b(buy|beli|long|short|sell|jual|close|tutup|swap|tukar|convert|transfer|trasnfer|tranfer|trf|kirim|send|withdraw|tarik|wd|ubah|rebalance|mint|minting|faucet)\b/i.test(lower);
 
     const isRebalance = /\brebalance\b/i.test(lower);
     if (isRebalance) {
@@ -1158,6 +1185,61 @@ Output strictly valid JSON only.`;
         };
       }
 
+      const mentionsUsdp = /\busdp\b/i.test(lower);
+      const isPerpVerb = /\b(long|short|perp|leverage|close|tutup)\b/i.test(lower);
+      const wantsUsdpMint =
+        mentionsUsdp && /\b(mint(?:ing)?|faucet)\b/i.test(lower);
+      const wantsUsdpSwap =
+        mentionsUsdp &&
+        !wantsUsdpMint &&
+        !isPerpVerb &&
+        /\b(swap|tukar|convert|buy|beli|get|dapat|isi|top\s*up)\b/i.test(lower);
+
+      if (wantsUsdpMint || wantsUsdpSwap) {
+        const usdpAmtMatch = message.match(/(\d+(?:\.\d+)?)\s*usdp\b/i);
+        const amountUsdp = usdpAmtMatch
+          ? Math.min(5000, Math.max(1, parseFloat(usdpAmtMatch[1])))
+          : 500;
+        const mintArgs = { ownerAddress: walletAddress, amountUsdp };
+
+        if (wantsUsdpSwap) {
+          const pending = this.buildPendingAction("mint_testnet_usdp", mintArgs, walletAddress, mcpTools);
+          return {
+            reply: `Swapping into **USDP** is not available because this environment runs on **Solana Devnet / Pacifica Testnet**. To fund perpetual futures margin on Pacifica Testnet, you must **mint Testnet USDP** directly instead (free on Testnet; requires at least \`0.003 SOL\` Devnet for gas).\n\nClick **Approve & Execute** below to mint **+${amountUsdp} Testnet USDP** into your Pacifica margin vault.`,
+            hasStrategy: false,
+            pendingActions: [pending],
+            executionMode,
+          };
+        }
+
+        if (executionMode === "ask") {
+          const pending = this.buildPendingAction("mint_testnet_usdp", mintArgs, walletAddress, mcpTools);
+          return {
+            reply: `Ready to mint **+${amountUsdp} Testnet USDP** into your Pacifica Testnet margin vault (**${pending.summary}**). Click **Approve & Execute** below.`,
+            hasStrategy: false,
+            pendingActions: [pending],
+            executionMode,
+          };
+        }
+
+        try {
+          const mintCall = await mcpTools.executeTool("mint_testnet_usdp", mintArgs, walletAddress);
+          toolCalls.push(mintCall);
+          return {
+            reply: mcpTools.formatExecutionReply(mintCall),
+            hasStrategy: false,
+            toolCalls,
+            executionMode,
+          };
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : "Ensure your Agent Wallet has at least 0.003 Devnet SOL for gas.";
+          return {
+            reply: `Testnet USDP mint failed: ${msg}`,
+            hasStrategy: false,
+          };
+        }
+      }
+
       const normalizeTok = (raw: string): string => {
         const clean = raw.toLowerCase();
         if (clean === "dusdc") return "dUSDC";
@@ -1411,7 +1493,10 @@ Output strictly valid JSON only.`;
           fnName === "transfer_token" ||
           fnName === "buy_ai_credits" ||
           (executionMode === "ask" &&
-            (fnName === "execute_spot_trade" || fnName === "execute_perp_order" || fnName === "rebalance_portfolio"))
+            (fnName === "execute_spot_trade" ||
+              fnName === "execute_perp_order" ||
+              fnName === "rebalance_portfolio" ||
+              fnName === "mint_testnet_usdp"))
         ) {
           const pending = this.buildPendingAction(fnName, parsedArgs, walletAddress, mcpTools);
           pendingActions.push(pending);
@@ -1582,7 +1667,8 @@ Current permission mode: ${executionMode.toUpperCase()} (${executionMode === "as
 Reason carefully about the user's natural language intent (English or Indonesian) and call the appropriate MCP tool(s) — calling multiple tools in one turn or across turns when the user asks multiple actions/queries:
 - Market price / funding rate questions -> call get_market_telemetry.
 - Wallet balance / agent address / list of agent wallets / open positions -> call get_agent_wallet_info or get_open_positions.
-- Immediate spot swap ("buy SOL 20 USDC", "swap 5 dollar dari sol ke usdc", "swap 2 sol ke dUSDC", "swap semua dRAY saya ke SOL", "beli 25 USDC dRAY", "sell dRAY") -> call execute_spot_trade immediately. Use inputToken, outputToken (including 'SOL', 'USDC', 'dUSDC', 'dRAY', 'BTC'), and either swapAll=true (for "semua"/"all") or amountToken (when quantity is in SOL/dRAY/BTC) or amountUsd.
+- Immediate spot swap ("buy SOL 20 USDC", "swap 5 dollar dari sol ke usdc", "swap 2 sol ke dUSDC", "swap semua dRAY saya ke SOL", "beli 25 USDC dRAY", "sell dRAY") -> call execute_spot_trade immediately. Use inputToken, outputToken (ONLY 'SOL', 'USDC', 'dUSDC', 'dRAY', 'BTC' — NEVER 'USDP'), and either swapAll=true (for "semua"/"all") or amountToken (when quantity is in SOL/dRAY/BTC) or amountUsd.
+- Minting Pacifica Testnet USDP margin OR when user tries to swap/buy USDP ("mint 500 USDP", "faucet USDP", "swap SOL to USDP", "swap dUSDC ke USDP", "beli USDP", "get USDP margin") -> NEVER call execute_spot_trade for USDP. Explain clearly in English that this environment runs on Solana Devnet / Pacifica Testnet so there is no DEX swap pool for USDP and perpetual trading requires minting Testnet USDP, and call mint_testnet_usdp(amountUsdp).
 - Immediate perpetual futures order ("long SOL 2x 50 USDC", "short BTC 20 USDC", "close posisi SOL") -> call execute_perp_order immediately (live on Pacifica Testnet with automatic Testnet USDP margin provisioning on first trade; leverage capped at 2x).
 - Outbound transfer / withdraw to external Solana address, user's main wallet, OR another named Agent Wallet ("kirim 0.5 SOL ke <base58>", "transfer 0.5 sol ke wallet 2", "trasnfer 0.5 sol ke wallet 2", "kirim 1 SOL ke W2", "tarik semua dUSDC ke wallet utama", "withdraw 1 SOL to my wallet") -> call transfer_token immediately (NEVER execute_spot_trade for transfers, and NEVER ask the user for a base58 address if the target matches one of their Known Agent Wallets above or their Main Wallet). Pass destinationAddress (the exact base58 pubkey from Known Agent Wallets above, the label like "Wallet 2", "MAIN_WALLET", or explicit base58), asset ("SOL" | "USDC" | "dUSDC" | "dRAY" | "USDP"), and amountToken (or sendAll=true). Outbound transfers ALWAYS require user confirmation in FloatingApprovalDock regardless of permission mode.
 - Top up / buy AI Credits with native SOL ("beli 50 ai credit", "top up 200 credit pakai SOL", "buy pro pack") -> call buy_ai_credits with packageId ("starter" | "trader" | "pro") and paymentSource ("agent_wallet" | "main_wallet"). Always requires user confirmation.
@@ -1660,7 +1746,10 @@ Always respond concisely in English (even if the user writes in Indonesian or an
               name === "transfer_token" ||
               name === "buy_ai_credits" ||
               (executionMode === "ask" &&
-                (name === "execute_spot_trade" || name === "execute_perp_order" || name === "rebalance_portfolio"))
+                (name === "execute_spot_trade" ||
+                  name === "execute_perp_order" ||
+                  name === "rebalance_portfolio" ||
+                  name === "mint_testnet_usdp"))
             ) {
               const pending = this.buildPendingAction(name, args, walletAddress, mcpTools);
               pendingActions.push(pending);

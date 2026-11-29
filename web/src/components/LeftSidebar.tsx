@@ -474,6 +474,8 @@ export function LeftSidebar({
           const isCreditPurchase = act.tool === "buy_ai_credits";
           const isTransfer = act.tool === "transfer_token";
           const isSpotTrade = act.tool === "execute_spot_trade";
+          const isUsdpMint = act.tool === "mint_testnet_usdp";
+          const mintUsdpAmount = Number(act.args?.amountUsdp || 500);
           const creditAssetLabel =
             act.args?.paymentAsset === "USDC" ||
             act.args?.paymentAsset === "dUSDC" ||
@@ -572,7 +574,32 @@ export function LeftSidebar({
                       ),
                     },
                   ]
-                : [
+                : isUsdpMint
+                  ? [
+                      {
+                        label: "Mint",
+                        value: `Testnet Faucet -> +${mintUsdpAmount} USDP`,
+                        node: (
+                          <span className="floating-approval-flow">
+                            <span className="floating-approval-token-pill">
+                              <span className="floating-approval-token-icon">
+                                <TokenBadge symbol="pacifica" />
+                              </span>
+                              <span className="floating-approval-token-sym">Pacifica Testnet</span>
+                            </span>
+                            <FlowArrowBadge />
+                            <span className="floating-approval-token-pill">
+                              <span className="floating-approval-token-num font-mono">+{mintUsdpAmount}</span>
+                              <span className="floating-approval-token-icon">
+                                <TokenBadge symbol="usdp" />
+                              </span>
+                              <span className="floating-approval-token-sym">USDP Margin</span>
+                            </span>
+                          </span>
+                        ),
+                      },
+                    ]
+                  : [
                     { label: "Order", value: act.summary, highlight: true, mono: true },
                     {
                       label: "Pair",
